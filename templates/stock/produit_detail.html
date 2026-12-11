@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load modulix %}
+{% block titre %}{{ produit.nom }}{% endblock %}
+{% block h1 %}{{ produit.nom }} <span class="pastille">{{ produit.reference }}</span>{% endblock %}
+{% block actions %}{% if je_modifie %}
+  <a class="btn principal" href="{% url 'mouvement_nouveau' %}?produit={{ produit.pk }}&type=entree">+ Entrée</a>
+  <a class="btn" href="{% url 'mouvement_nouveau' %}?produit={{ produit.pk }}&type=sortie">− Sortie</a>
+  <a class="btn" href="{% url 'inventaire' produit.pk %}">Inventaire</a>
+  <a class="btn" href="{% url 'produit_modifier' produit.pk %}">Modifier</a>
+{% endif %}{% endblock %}
+{% block contenu %}
+<div class="grille kpi">
+  <div class="carte"><div class="libelle">En stock</div><div class="valeur {% if produit.en_alerte %}rouge{% endif %}">{{ produit.quantite|quantite }} {{ produit.get_unite_display }}</div><div class="note">Alerte à {{ produit.seuil_alerte|quantite }}</div></div>
+  <div class="carte"><div class="libelle">Prix de vente</div><div class="valeur">{{ produit.prix_vente|montant_carte }}</div><div class="note">Achat : {{ produit.prix_achat|montant }}</div></div>
+  <div class="carte"><div class="libelle">Valeur du stock</div><div class="valeur">{{ produit.valeur_stock|montant_carte }}</div><div class="note">au prix d'achat</div></div>
+</div>
+<section class="carte tableau-boite">
+  <h2>Historique</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Type</th><th class="nombre">Variation</th><th class="nombre">Stock après</th><th>Motif</th><th>Par</th></tr></thead>
+    <tbody>
+    {% for m in mouvements %}
+      <tr><td>{{ m.date|date:"d/m/Y H:i" }}</td><td><span class="pastille {{ m.type }}">{{ m.get_type_display }}</span></td>
+        <td class="nombre">{% if m.ecart > 0 %}+{% endif %}{{ m.ecart|quantite }}</td><td class="nombre">{{ m.quantite_apres|quantite }}</td>
+        <td>{{ m.motif }}{% if m.reference %} <span class="pastille">{{ m.reference }}</span>{% endif %}</td><td>{{ m.auteur|default:"—" }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="vide">Aucun mouvement.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titre %}Clients{% endblock %}
+{% block h1 %}Clients{% endblock %}
+{% block actions %}{% if je_modifie %}<a class="btn principal" href="{% url 'client_nouveau' %}">+ Client</a>{% endif %}{% endblock %}
+{% block contenu %}
+<div class="filtres"><form class="recherche" method="get"><input type="search" name="q" value="{{ q }}" placeholder="Nom, téléphone ou e-mail" aria-label="Rechercher un client"></form></div>
+<div class="carte tableau-boite"><table>
+  <thead><tr><th>Client</th><th>Téléphone</th><th>E-mail</th><th>Adresse</th></tr></thead>
+  <tbody>
+  {% for c in page %}
+    <tr><td><a href="{% url 'client_detail' c.pk %}">{{ c.nom }}</a></td><td>{{ c.telephone }}</td><td>{{ c.email }}</td><td>{{ c.adresse }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="vide">Aucun client.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "pagination.html" %}
+{% endblock %}

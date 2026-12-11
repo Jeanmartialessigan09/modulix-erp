@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load modulix %}
+{% block titre %}Devis{% endblock %}
+{% block h1 %}Devis{% endblock %}
+{% block actions %}{% if je_modifie %}<a class="btn principal" href="{% url 'devis_nouveau' %}">+ Nouveau devis</a>{% endif %}{% endblock %}
+{% block contenu %}
+<div class="filtres">
+  <a class="pastille {% if not statut %}choisi{% endif %}" href="{% url 'devis_liste' %}">Tous</a>
+  {% for code, nom in statuts %}<a class="pastille {% if statut == code %}choisi{% endif %}" href="?statut={{ code }}">{{ nom }}</a>{% endfor %}
+</div>
+<div class="carte tableau-boite"><table>
+  <thead><tr><th>Numéro</th><th>Client</th><th>Date</th><th class="nombre">Total TTC</th><th>Statut</th></tr></thead>
+  <tbody>
+  {% for d in page %}
+    <tr><td><a href="{% url 'devis_detail' d.pk %}">{{ d.numero }}</a></td><td>{{ d.client }}</td><td>{{ d.date|date:"d/m/Y" }}</td>
+      <td class="nombre">{{ d.total_ttc|montant }}</td><td><span class="pastille {{ d.statut }}">{{ d.get_statut_display }}</span></td></tr>
+  {% empty %}<tr><td colspan="5" class="vide">Aucun devis.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "pagination.html" %}
+{% endblock %}

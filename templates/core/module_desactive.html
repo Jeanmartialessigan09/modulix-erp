@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titre %}Module désactivé{% endblock %}
+{% block h1 %}Module désactivé{% endblock %}
+{% block contenu %}
+<div class="carte">
+  <p>Ce module est désactivé pour votre entreprise. Ses données sont conservées.</p>
+  {% if je_suis_admin %}<a class="btn principal" href="{% url 'modules' %}">Gérer les modules</a>
+  {% else %}<p style="color:var(--muted)">Demandez à un administrateur de l'activer.</p>{% endif %}
+</div>
+{% endblock %}

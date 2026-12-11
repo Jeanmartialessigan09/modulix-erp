@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titre %}Modules{% endblock %}
+{% block h1 %}Modules{% endblock %}
+{% block contenu %}
+<p style="color:var(--muted);margin-top:0">Activez seulement ce dont votre entreprise a besoin. Désactiver un module le cache sans effacer ses données.</p>
+<div class="grille deux">
+  {% for m in liste %}
+  <div class="carte">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h2 style="margin:0">{{ m.nom }}</h2>
+      {% if m.actif %}<span class="pastille ok">Activé</span>{% else %}<span class="pastille">Désactivé</span>{% endif %}
+    </div>
+    <p style="color:var(--muted)">{{ m.description }}</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="module" value="{{ m.pk }}">
+      <button class="btn {% if not m.actif %}principal{% endif %}" type="submit">{% if m.actif %}Désactiver{% else %}Activer{% endif %}</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

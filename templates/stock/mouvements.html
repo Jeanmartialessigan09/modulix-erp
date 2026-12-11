@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load modulix %}
+{% block titre %}Mouvements de stock{% endblock %}
+{% block h1 %}Mouvements de stock{% endblock %}
+{% block actions %}{% if je_modifie %}<a class="btn principal" href="{% url 'mouvement_nouveau' %}">+ Entrée ou sortie</a>{% endif %}{% endblock %}
+{% block contenu %}
+<div class="filtres">
+  <a class="pastille {% if not type %}choisi{% endif %}" href="{% url 'mouvements' %}">Tous</a>
+  {% for code, nom in types %}<a class="pastille {% if type == code %}choisi{% endif %}" href="?type={{ code }}">{{ nom }}</a>{% endfor %}
+</div>
+<div class="carte tableau-boite"><table>
+  <thead><tr><th>Date</th><th>Produit</th><th>Type</th><th class="nombre">Variation</th><th class="nombre">Stock après</th><th>Motif</th><th>Par</th></tr></thead>
+  <tbody>
+  {% for m in page %}
+    <tr><td>{{ m.date|date:"d/m/Y H:i" }}</td><td><a href="{% url 'produit_detail' m.produit_id %}">{{ m.produit.nom }}</a></td>
+      <td><span class="pastille {{ m.type }}">{{ m.get_type_display }}</span></td>
+      <td class="nombre">{% if m.ecart > 0 %}+{% endif %}{{ m.ecart|quantite }}</td><td class="nombre">{{ m.quantite_apres|quantite }}</td>
+      <td>{{ m.motif }}{% if m.reference %} <span class="pastille">{{ m.reference }}</span>{% endif %}</td><td>{{ m.auteur|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="7" class="vide">Aucun mouvement.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "pagination.html" %}
+{% endblock %}

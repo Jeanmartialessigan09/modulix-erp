@@ -1,0 +1,16 @@
+{% load modulix %}<div class="carte tableau-boite">
+  <table>
+    <thead><tr><th>Désignation</th><th class="nombre">Quantité</th><th class="nombre">Prix unitaire HT</th><th class="nombre">Total HT</th></tr></thead>
+    <tbody>
+    {% for l in doc.lignes.all %}
+      <tr><td>{{ l.designation }}{% if l.produit %} <span class="pastille">{{ l.produit.reference }}</span>{% endif %}</td>
+        <td class="nombre">{{ l.quantite|quantite }}</td><td class="nombre">{{ l.prix_unitaire|montant }}</td><td class="nombre">{{ l.total|montant }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="vide">Aucune ligne.</td></tr>{% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td colspan="3" class="nombre">Total HT</td><td class="nombre">{{ doc.total_ht|montant }}</td></tr>
+      <tr><td colspan="3" class="nombre">TVA {{ doc.taux_tva }} %</td><td class="nombre">{{ doc.montant_tva|montant }}</td></tr>
+      <tr><td colspan="3" class="nombre"><b>Total TTC</b></td><td class="nombre"><b>{{ doc.total_ttc|montant }}</b></td></tr>
+    </tfoot>
+  </table>
+</div>
