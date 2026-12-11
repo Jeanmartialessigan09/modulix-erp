@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titre %}Accès refusé{% endblock %}
+{% block h1 %}Accès refusé{% endblock %}
+{% block contenu %}
+<div class="carte">
+  <p>Votre rôle ne permet pas cette action. Demandez à un administrateur si vous en avez besoin.</p>
+  <a class="btn" href="{% url 'tableau_de_bord' %}">Retour au tableau de bord</a>
+</div>
+{% endblock %}

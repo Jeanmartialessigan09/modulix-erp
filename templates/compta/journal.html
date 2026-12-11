@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load modulix %}
+{% block titre %}Recettes et dépenses{% endblock %}
+{% block h1 %}Recettes et dépenses · {{ debut|date:"F Y" }}{% endblock %}
+{% block actions %}{% if je_modifie %}
+  <a class="btn principal" href="{% url 'ecriture_nouvelle' %}?type=recette">+ Recette</a>
+  <a class="btn" href="{% url 'ecriture_nouvelle' %}?type=depense">+ Dépense</a>
+{% endif %}{% endblock %}
+{% block contenu %}
+<div class="grille kpi">
+  <div class="carte"><div class="libelle">Recettes du mois</div><div class="valeur vert">{{ totaux_mois.recettes|montant_carte }}</div></div>
+  <div class="carte"><div class="libelle">Dépenses du mois</div><div class="valeur rouge">{{ totaux_mois.depenses|montant_carte }}</div></div>
+  <div class="carte"><div class="libelle">Résultat du mois</div><div class="valeur {% if totaux_mois.solde < 0 %}rouge{% endif %}">{{ totaux_mois.solde|montant_carte }}</div></div>
+  <div class="carte"><div class="libelle">Trésorerie totale</div><div class="valeur {% if tresorerie.solde < 0 %}rouge{% endif %}">{{ tresorerie.solde|montant_carte }}</div></div>
+</div>
+<div class="filtres">
+  <a class="btn petit" href="?mois={{ precedent|date:'Y-m' }}">← {{ precedent|date:"F" }}</a>
+  <a class="btn petit" href="?mois={{ suivant|date:'Y-m' }}">{{ suivant|date:"F" }} →</a>
+  <a class="pastille {% if not type %}choisi{% endif %}" href="?mois={{ debut|date:'Y-m' }}">Tout</a>
+  <a class="pastille {% if type == 'recette' %}choisi{% endif %}" href="?mois={{ debut|date:'Y-m' }}&type=recette">Recettes</a>
+  <a class="pastille {% if type == 'depense' %}choisi{% endif %}" href="?mois={{ debut|date:'Y-m' }}&type=depense">Dépenses</a>
+</div>
+<div class="carte tableau-boite"><table>
+  <thead><tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th class="nombre">Montant</th><th></th></tr></thead>
+  <tbody>
+  {% for e in page %}
+    <tr><td>{{ e.date|date:"d/m/Y" }}</td><td>{{ e.libelle }}{% if e.reference %} <span class="pastille">{{ e.reference }}</span>{% endif %}</td>
+      <td>{{ e.get_categorie_display }}</td>
+      <td class="nombre {% if e.type == 'recette' %}vert{% else %}rouge{% endif %}">{% if e.type == 'recette' %}+{% else %}−{% endif %} {{ e.montant|montant }}</td>
+      <td class="nombre">{% if je_modifie and not e.automatique %}<form method="post" action="{% url 'ecriture_supprimer' e.pk %}" onsubmit="return confirm('Supprimer cette écriture ?')">{% csrf_token %}<button class="btn petit danger" type="submit" aria-label="Supprimer {{ e.libelle }}">Supprimer</button></form>{% elif e.automatique %}<span class="pastille info">auto</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="vide">Aucune écriture ce mois-ci.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "pagination.html" %}
+{% endblock %}

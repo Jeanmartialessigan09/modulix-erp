@@ -1,0 +1,54 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}Modulix ERP{% endblock %} · Modulix</title>
+  <link rel="stylesheet" href="{% static 'modulix/modulix.css' %}">
+</head>
+<body>
+{% with url=request.resolver_match.url_name %}
+<div class="appli">
+  <nav class="lateral" aria-label="Menu principal">
+    <a class="marque" href="{% url 'tableau_de_bord' %}"><span class="logo">Mx</span> Modulix</a>
+    <a class="lien {% if url == 'tableau_de_bord' %}actif{% endif %}" href="{% url 'tableau_de_bord' %}">📊 Tableau de bord</a>
+    {% if 'stock' in modules_actifs %}
+      <div class="titre-groupe">Produits et stock</div>
+      <a class="lien {% if url == 'produits' or url == 'produit_detail' or url == 'produit_nouveau' or url == 'produit_modifier' or url == 'inventaire' %}actif{% endif %}" href="{% url 'produits' %}">📦 Produits</a>
+      <a class="lien {% if url == 'mouvements' or url == 'mouvement_nouveau' %}actif{% endif %}" href="{% url 'mouvements' %}">🔁 Mouvements</a>
+    {% endif %}
+    {% if 'ventes' in modules_actifs %}
+      <div class="titre-groupe">Ventes</div>
+      <a class="lien {% if 'client' in url %}actif{% endif %}" href="{% url 'clients' %}">👥 Clients</a>
+      <a class="lien {% if 'devis' in url %}actif{% endif %}" href="{% url 'devis_liste' %}">📝 Devis</a>
+      <a class="lien {% if 'facture' in url %}actif{% endif %}" href="{% url 'factures' %}">🧾 Factures</a>
+    {% endif %}
+    {% if 'compta' in modules_actifs %}
+      <div class="titre-groupe">Comptabilité</div>
+      <a class="lien {% if url == 'journal' or url == 'ecriture_nouvelle' %}actif{% endif %}" href="{% url 'journal' %}">💰 Recettes et dépenses</a>
+    {% endif %}
+    {% if je_suis_admin %}
+      <div class="titre-groupe">Administration</div>
+      <a class="lien {% if url == 'modules' %}actif{% endif %}" href="{% url 'modules' %}">🧩 Modules</a>
+      <a class="lien {% if 'utilisateur' in url %}actif{% endif %}" href="{% url 'utilisateurs' %}">🔐 Utilisateurs et rôles</a>
+    {% endif %}
+    <div class="bas">
+      <div>{{ user.get_full_name|default:user.username }} · <span class="pastille info">{{ mon_role }}</span></div>
+      <form method="post" action="{% url 'deconnexion' %}">{% csrf_token %}<button type="submit">Se déconnecter</button></form>
+    </div>
+  </nav>
+  <main class="contenu">
+    <div class="entete">
+      <div>
+        <div class="chemin">{{ entreprise }}</div>
+        <h1>{% block h1 %}{% endblock %}</h1>
+      </div>
+      <div class="actions">{% block actions %}{% endblock %}</div>
+    </div>
+    {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block contenu %}{% endblock %}
+  </main>
+</div>
+{% endwith %}
+</body>
+</html>

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titre %}{% if devis %}Modifier {{ devis.numero }}{% else %}Nouveau devis{% endif %}{% endblock %}
+{% block h1 %}{% if devis %}Modifier {{ devis.numero }}{% else %}Nouveau devis{% endif %}{% endblock %}
+{% block contenu %}
+<form method="post" novalidate>{% csrf_token %}
+  <div class="carte" style="margin-bottom:16px">
+    {% for e in form.non_field_errors %}<p class="erreur" role="alert">{{ e }}</p>{% endfor %}
+    <div class="grille" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      {% for champ in form %}{% if champ.name != "notes" %}
+      <div class="champ"><label for="{{ champ.id_for_label }}">{{ champ.label }}</label>{{ champ }}
+        {% for e in champ.errors %}<p class="erreur">{{ e }}</p>{% endfor %}</div>
+      {% endif %}{% endfor %}
+    </div>
+    {% if je_modifie %}<p style="margin:0;font-size:.85rem"><a href="{% url 'client_nouveau' %}">+ Créer un nouveau client</a></p>{% endif %}
+  </div>
+
+  <div class="carte tableau-boite" style="margin-bottom:16px">
+    <h2>Lignes</h2>
+    {{ lignes.management_form }}
+    {% for e in lignes.non_form_errors %}<p class="erreur" role="alert">{{ e }}</p>{% endfor %}
+    <table class="lignes">
+      <thead><tr><th>Produit (facultatif)</th><th>Désignation</th><th style="width:110px">Quantité</th><th style="width:150px">Prix unitaire HT</th><th>Supprimer</th></tr></thead>
+      <tbody>
+      {% for f in lignes %}
+        <tr>{{ f.id }}
+          <td>{{ f.produit }}{% for e in f.produit.errors %}<p class="erreur">{{ e }}</p>{% endfor %}</td>
+          <td>{{ f.designation }}{% for e in f.designation.errors %}<p class="erreur">{{ e }}</p>{% endfor %}</td>
+          <td>{{ f.quantite }}{% for e in f.quantite.errors %}<p class="erreur">{{ e }}</p>{% endfor %}</td>
+          <td>{{ f.prix_unitaire }}{% for e in f.prix_unitaire.errors %}<p class="erreur">{{ e }}</p>{% endfor %}</td>
+          <td style="text-align:center">{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:0">Choisir un produit remplit la désignation et le prix. Une ligne liée à un produit fera sortir le stock quand le devis sera facturé.</p>
+  </div>
+
+  <div class="carte">
+    <div class="champ"><label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>{{ form.notes }}</div>
+    <div class="actions">
+      <button class="btn principal" type="submit">Enregistrer le devis</button>
+      <a class="btn" href="{% if devis %}{% url 'devis_detail' devis.pk %}{% else %}{% url 'devis_liste' %}{% endif %}">Annuler</a>
+    </div>
+  </div>
+</form>
+{{ produits_prix|json_script:"produits-prix" }}
+<script>
+  // Remplit la désignation et le prix quand on choisit un produit (sans écraser ce qui a déjà été tapé)
+  (function () {
+    var donnees = JSON.parse(document.getElementById("produits-prix").textContent);
+    document.querySelectorAll("select[name$='-produit']").forEach(function (choix) {
+      choix.addEventListener("change", function () {
+        var p = donnees[choix.value], ligne = choix.closest("tr");
+        if (!p) return;
+        var nom = ligne.querySelector("input[name$='-designation']"), prix = ligne.querySelector("input[name$='-prix_unitaire']"),
+            qte = ligne.querySelector("input[name$='-quantite']");
+        if (!nom.value) nom.value = p.nom;
+        if (!prix.value) prix.value = p.prix;
+        if (!qte.value) qte.value = 1;
+      });
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}{% load modulix %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block h1 %}Tableau de bord{% endblock %}
+{% block actions %}
+  {% if je_modifie and 'ventes' in modules_actifs %}<a class="btn principal" href="{% url 'devis_nouveau' %}">+ Nouveau devis</a>{% endif %}
+  {% if je_modifie and 'stock' in modules_actifs %}<a class="btn" href="{% url 'mouvement_nouveau' %}">+ Mouvement de stock</a>{% endif %}
+{% endblock %}
+{% block contenu %}
+<div class="grille kpi">
+  {% if 'ventes' in modules_actifs %}
+  <div class="carte"><div class="libelle">Chiffre d'affaires encaissé ce mois</div><div class="valeur">{{ ca_mois|montant_carte }}</div><div class="note">Factures payées depuis le 1er</div></div>
+  <div class="carte"><div class="libelle">Factures à encaisser</div><div class="valeur">{{ impayees_total|montant_carte }}</div><div class="note">{{ nb_impayees }} facture{{ nb_impayees|pluralize }}</div></div>
+  {% endif %}
+  {% if 'stock' in modules_actifs %}
+  <div class="carte"><div class="libelle">Valeur du stock (prix d'achat)</div><div class="valeur">{{ valeur_stock|montant_carte }}</div><div class="note">{{ nb_produits }} produit{{ nb_produits|pluralize }} actif{{ nb_produits|pluralize }}</div></div>
+  <div class="carte"><div class="libelle">Alertes de stock bas</div><div class="valeur {% if nb_alertes %}rouge{% endif %}">{{ nb_alertes }}</div><div class="note"><a href="{% url 'produits' %}?alerte=1">Voir les produits</a></div></div>
+  {% endif %}
+  {% if 'compta' in modules_actifs %}
+  <div class="carte"><div class="libelle">Trésorerie (solde)</div><div class="valeur {% if tresorerie.solde < 0 %}rouge{% endif %}">{{ tresorerie.solde|montant_carte }}</div><div class="note">Ce mois : {{ mois.solde|montant }}</div></div>
+  {% endif %}
+</div>
+
+<div class="grille deux">
+  {% if 'compta' in modules_actifs %}
+  <section class="carte">
+    <h2>Recettes et dépenses · 6 derniers mois</h2>
+    <div class="graphique" role="img" aria-label="Recettes et dépenses des six derniers mois">
+      {% for b in barres %}
+      <div class="mois">
+        <div class="barres">
+          <div class="b r" style="height:{{ b.h_recettes }}%" title="Recettes {{ b.mois|date:'F' }} : {{ b.recettes|montant }}"></div>
+          <div class="b d" style="height:{{ b.h_depenses }}%" title="Dépenses {{ b.mois|date:'F' }} : {{ b.depenses|montant }}"></div>
+        </div>
+        <div class="nom">{{ b.mois|date:"M" }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="legende"><span><i style="background:#22C55E"></i>Recettes</span><span><i style="background:#F87171"></i>Dépenses</span></div>
+  </section>
+  {% endif %}
+
+  {% if 'stock' in modules_actifs %}
+  <section class="carte">
+    <h2>Stock bas</h2>
+    <div class="tableau-boite"><table>
+      {% for p in alertes %}
+        <tr><td><a href="{% url 'produit_detail' p.pk %}">{{ p.nom }}</a></td>
+            <td class="nombre"><span class="pastille danger">{{ p.quantite|quantite }} {{ p.get_unite_display }}</span></td>
+            <td class="nombre" style="color:var(--muted)">seuil {{ p.seuil_alerte|quantite }}</td></tr>
+      {% empty %}<tr><td class="vide">Aucun produit en alerte. 👍</td></tr>{% endfor %}
+    </table></div>
+  </section>
+  {% endif %}
+
+  {% if 'ventes' in modules_actifs %}
+  <section class="carte">
+    <h2>Factures en retard</h2>
+    <div class="tableau-boite"><table>
+      {% for f in en_retard %}
+        <tr><td><a href="{% url 'facture_detail' f.pk %}">{{ f.numero }}</a></td><td>{{ f.client }}</td>
+            <td class="nombre">{{ f.total_ttc|montant }}</td><td><span class="pastille retard">échue le {{ f.echeance|date:"d/m" }}</span></td></tr>
+      {% empty %}<tr><td class="vide">Aucune facture en retard.</td></tr>{% endfor %}
+    </table></div>
+  </section>
+  {% endif %}
+
+  {% if 'stock' in modules_actifs %}
+  <section class="carte">
+    <h2>Derniers mouvements de stock</h2>
+    <div class="tableau-boite"><table>
+      {% for m in derniers_mouvements %}
+        <tr><td><span class="pastille {{ m.type }}">{{ m.get_type_display }}</span></td><td>{{ m.produit.nom }}</td>
+            <td class="nombre">{% if m.ecart > 0 %}+{% endif %}{{ m.ecart|quantite }}</td><td class="nombre" style="color:var(--muted)">{{ m.date|date:"d/m H:i" }}</td></tr>
+      {% empty %}<tr><td class="vide">Aucun mouvement pour l'instant.</td></tr>{% endfor %}
+    </table></div>
+  </section>
+  {% endif %}
+</div>
+{% if not modules_actifs %}<div class="carte">Aucun module n'est activé.{% if je_suis_admin %} <a href="{% url 'modules' %}">Activer des modules</a>{% endif %}</div>{% endif %}
+{% endblock %}

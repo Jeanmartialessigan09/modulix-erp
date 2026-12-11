@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titre %}Utilisateurs et rôles{% endblock %}
+{% block h1 %}Utilisateurs et rôles{% endblock %}
+{% block actions %}<a class="btn principal" href="{% url 'utilisateur_nouveau' %}">+ Utilisateur</a>{% endblock %}
+{% block contenu %}
+<div class="carte" style="margin-bottom:16px;color:var(--muted)">
+  <b style="color:var(--ink)">Administrateur</b> : tout, y compris modules et utilisateurs ·
+  <b style="color:var(--ink)">Gestionnaire</b> : consulter, créer et modifier ·
+  <b style="color:var(--ink)">Lecture seule</b> : consulter seulement.
+</div>
+<div class="carte tableau-boite"><table>
+  <thead><tr><th>Identifiant</th><th>Nom</th><th>Rôle</th><th>État</th><th></th></tr></thead>
+  <tbody>
+  {% for u, r in liste %}
+    <tr><td>{{ u.username }}</td><td>{{ u.get_full_name }}</td><td><span class="pastille info">{{ r }}</span></td>
+        <td>{% if u.is_active %}<span class="pastille ok">Actif</span>{% else %}<span class="pastille">Désactivé</span>{% endif %}</td>
+        <td class="nombre"><a class="btn petit" href="{% url 'utilisateur_modifier' u.pk %}">Modifier</a></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

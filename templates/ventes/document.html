@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load modulix %}
+{% block titre %}{{ doc.numero }}{% endblock %}
+{% block h1 %}{% if est_devis %}Devis{% else %}Facture{% endif %} {{ doc.numero }} <span class="pastille {{ doc.statut }}">{{ doc.get_statut_display }}</span>{% if not est_devis and doc.en_retard %} <span class="pastille retard">en retard</span>{% endif %}{% endblock %}
+{% block actions %}
+  <a class="btn" href="{% if est_devis %}{% url 'devis_imprimer' doc.pk %}{% else %}{% url 'facture_imprimer' doc.pk %}{% endif %}" target="_blank" rel="noopener">🖨 Imprimer / PDF</a>
+  {% if je_modifie %}
+    {% if est_devis %}
+      {% if doc.modifiable %}<a class="btn" href="{% url 'devis_modifier' doc.pk %}">Modifier</a>{% endif %}
+      {% if doc.statut == "brouillon" %}<form method="post" action="{% url 'devis_statut' doc.pk 'envoyer' %}">{% csrf_token %}<button class="btn" type="submit">Marquer envoyé</button></form>{% endif %}
+      {% if doc.statut == "envoye" %}
+        <form method="post" action="{% url 'devis_statut' doc.pk 'accepter' %}">{% csrf_token %}<button class="btn" type="submit">Accepté par le client</button></form>
+        <form method="post" action="{% url 'devis_statut' doc.pk 'refuser' %}">{% csrf_token %}<button class="btn danger" type="submit">Refusé</button></form>
+      {% endif %}
+      {% if doc.facturable %}<form method="post" action="{% url 'devis_facturer' doc.pk %}">{% csrf_token %}<button class="btn principal" type="submit">Transformer en facture</button></form>{% endif %}
+      {% if doc.statut == "facture" and doc.facture %}<a class="btn principal" href="{% url 'facture_detail' doc.facture.pk %}">Voir la facture {{ doc.facture.numero }}</a>{% endif %}
+    {% else %}
+      {% if doc.statut == "a_payer" %}
+        <form method="post" action="{% url 'facture_payer' doc.pk %}">{% csrf_token %}<button class="btn principal" type="submit">Marquer payée</button></form>
+        <form method="post" action="{% url 'facture_annuler' doc.pk %}" onsubmit="return confirm('Annuler la facture {{ doc.numero }} ? Le stock sorti reviendra.')">{% csrf_token %}<button class="btn danger" type="submit">Annuler la facture</button></form>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+{% endblock %}
+{% block contenu %}
+<div class="grille deux" style="margin-bottom:16px">
+  <div class="carte"><div style="color:var(--muted);font-size:.85rem">Client</div>
+    <a href="{% url 'client_detail' doc.client_id %}" style="font-weight:700">{{ doc.client.nom }}</a>
+    <div>{{ doc.client.telephone }}</div><div>{{ doc.client.adresse }}</div></div>
+  <div class="carte"><div style="color:var(--muted);font-size:.85rem">Dates</div>
+    <div>Émis le {{ doc.date|date:"d/m/Y" }}</div>
+    {% if est_devis %}{% if doc.valide_jusqu_au %}<div>Valable jusqu'au {{ doc.valide_jusqu_au|date:"d/m/Y" }}</div>{% endif %}
+    {% else %}{% if doc.echeance %}<div>Échéance : {{ doc.echeance|date:"d/m/Y" }}</div>{% endif %}
+      {% if doc.payee_le %}<div class="vert">Payée le {{ doc.payee_le|date:"d/m/Y" }}</div>{% endif %}
+      {% if doc.devis %}<div>Depuis le devis <a href="{% url 'devis_detail' doc.devis.pk %}">{{ doc.devis.numero }}</a></div>{% endif %}{% endif %}
+  </div>
+</div>
+{% include "ventes/_lignes.html" %}
+{% if doc.notes %}<div class="carte" style="margin-top:16px"><b>Notes</b><p style="margin:6px 0 0;white-space:pre-line">{{ doc.notes }}</p></div>{% endif %}
+{% endblock %}

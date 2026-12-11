@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load modulix %}
+{% block titre %}{{ client.nom }}{% endblock %}
+{% block h1 %}{{ client.nom }}{% endblock %}
+{% block actions %}{% if je_modifie %}
+  <a class="btn principal" href="{% url 'devis_nouveau' %}?client={{ client.pk }}">+ Devis</a>
+  <a class="btn" href="{% url 'client_modifier' client.pk %}">Modifier</a>
+{% endif %}{% endblock %}
+{% block contenu %}
+<div class="carte" style="margin-bottom:16px">
+  {% if client.telephone %}📞 {{ client.telephone }} · {% endif %}{% if client.email %}✉️ {{ client.email }} · {% endif %}{{ client.adresse|default:"Adresse non renseignée" }}
+</div>
+<div class="grille deux">
+  <section class="carte tableau-boite"><h2>Devis</h2><table>
+    {% for d in devis %}<tr><td><a href="{% url 'devis_detail' d.pk %}">{{ d.numero }}</a></td><td>{{ d.date|date:"d/m/Y" }}</td>
+      <td class="nombre">{{ d.total_ttc|montant }}</td><td><span class="pastille {{ d.statut }}">{{ d.get_statut_display }}</span></td></tr>
+    {% empty %}<tr><td class="vide">Aucun devis.</td></tr>{% endfor %}
+  </table></section>
+  <section class="carte tableau-boite"><h2>Factures</h2><table>
+    {% for f in factures %}<tr><td><a href="{% url 'facture_detail' f.pk %}">{{ f.numero }}</a></td><td>{{ f.date|date:"d/m/Y" }}</td>
+      <td class="nombre">{{ f.total_ttc|montant }}</td><td><span class="pastille {{ f.statut }}">{{ f.get_statut_display }}</span></td></tr>
+    {% empty %}<tr><td class="vide">Aucune facture.</td></tr>{% endfor %}
+  </table></section>
+</div>
+{% endblock %}

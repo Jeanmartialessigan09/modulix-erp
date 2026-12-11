@@ -1,0 +1,7 @@
+{% if page.has_other_pages %}
+<nav class="filtres" style="margin-top:14px" aria-label="Pages">
+  {% if page.has_previous %}<a class="btn petit" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page.previous_page_number }}">← Précédent</a>{% endif %}
+  <span style="color:var(--muted)">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn petit" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page.next_page_number }}">Suivant →</a>{% endif %}
+</nav>
+{% endif %}

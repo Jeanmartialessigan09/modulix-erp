@@ -1,0 +1,39 @@
+{% load static modulix %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if est_devis %}Devis{% else %}Facture{% endif %} {{ doc.numero }}</title>
+  <link rel="stylesheet" href="{% static 'modulix/modulix.css' %}">
+  <style>
+    body { background: #fff; }
+    .feuille { max-width: 820px; margin: 0 auto; padding: 40px 32px; }
+    .haut { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 36px; }
+    .haut h1 { font-size: 1.8rem; color: var(--brand-dark); }
+    .bloc { color: var(--muted); font-size: .9rem; }
+    .bloc b { color: var(--ink); }
+    .carte { box-shadow: none; }
+    .barre-impression { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 20px; }
+    @media print { .barre-impression { display: none; } .feuille { padding: 0; } @page { margin: 16mm; } }
+  </style>
+</head>
+<body>
+<div class="feuille">
+  <div class="barre-impression"><button class="btn principal" type="button" onclick="window.print()">🖨 Imprimer ou enregistrer en PDF</button></div>
+  <div class="haut">
+    <div><div class="marque" style="color:var(--ink);padding:0 0 8px"><span class="logo" style="color:#fff">Mx</span> {{ entreprise }}</div></div>
+    <div style="text-align:right">
+      <h1>{% if est_devis %}DEVIS{% else %}FACTURE{% endif %}</h1>
+      <div class="bloc"><b>{{ doc.numero }}</b><br>Date : {{ doc.date|date:"d/m/Y" }}
+        {% if est_devis and doc.valide_jusqu_au %}<br>Valable jusqu'au {{ doc.valide_jusqu_au|date:"d/m/Y" }}{% endif %}
+        {% if not est_devis and doc.echeance %}<br>Échéance : {{ doc.echeance|date:"d/m/Y" }}{% endif %}</div>
+    </div>
+  </div>
+  <div class="bloc" style="margin-bottom:24px">Adressé à :<br><b>{{ doc.client.nom }}</b><br>{{ doc.client.adresse }}<br>{{ doc.client.telephone }} {{ doc.client.email }}</div>
+  {% include "ventes/_lignes.html" %}
+  {% if doc.notes %}<p class="bloc" style="margin-top:20px;white-space:pre-line">{{ doc.notes }}</p>{% endif %}
+  {% if not est_devis and doc.statut == "payee" %}<p class="vert" style="margin-top:20px"><b>Payée le {{ doc.payee_le|date:"d/m/Y" }}</b></p>{% endif %}
+  {% if not est_devis and doc.statut == "annulee" %}<p class="rouge" style="margin-top:20px"><b>Facture annulée</b></p>{% endif %}
+</div>
+</body>
+</html>
